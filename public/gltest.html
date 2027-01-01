@@ -1,0 +1,13 @@
+<!doctype html><html><body style="margin:0;background:#123"><canvas id="c" width="400" height="300"></canvas>
+<script>
+const c=document.getElementById('c'); const gl=c.getContext('webgl2');
+if(!gl){document.title='NOGL';} else {
+ const ext=gl.getExtension('WEBGL_debug_renderer_info');
+ document.title='GL:'+(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
+ const vs=gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(vs,'#version 300 es\nin vec2 p; void main(){gl_Position=vec4(p,0.,1.);}'); gl.compileShader(vs);
+ const fs=gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(fs,'#version 300 es\nprecision highp float; out vec4 o; void main(){o=vec4(1.,0.5,0.,1.);}'); gl.compileShader(fs);
+ const pr=gl.createProgram(); gl.attachShader(pr,vs); gl.attachShader(pr,fs); gl.linkProgram(pr);
+ window.__ok={compiled:gl.getShaderParameter(vs,gl.COMPILE_STATUS)&&gl.getShaderParameter(fs,gl.COMPILE_STATUS), linked:gl.getProgramParameter(pr,gl.LINK_STATUS), log:gl.getShaderInfoLog(vs)+'/'+gl.getShaderInfoLog(fs)+'/'+gl.getProgramInfoLog(pr)};
+ gl.useProgram(pr); gl.clearColor(0.2,0.6,0.3,1); gl.clear(gl.COLOR_BUFFER_BIT);
+}
+</script></body></html>
