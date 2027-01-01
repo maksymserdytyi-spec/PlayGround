@@ -1,0 +1,19 @@
+{
+  "name": "marshrut-16",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build --base ./",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.8",
+    "@fontsource-variable/unbounded": "^5.2.8",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.1"
+  }
+}

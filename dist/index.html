@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0c1018" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="description" content="Маршрут 16 — 3D-гра про міський автобус: 16 машин, велике місто та 7 зупинок." />
+    <title>Маршрут 16 — міський автобусний симулятор</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script type="module" crossorigin src="./assets/index-4zS88itS.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-PIw4BrWi.css">
+  </head>
+  <body>
+    <canvas id="scene" aria-label="3D сцена"></canvas>
+
+    <!-- ══════════ GARAGE / SHOWROOM ══════════ -->
+    <section id="garage-ui" aria-label="Вибір автобуса">
+      <header class="g-header">
+        <div class="brand">
+          <span class="brand-badge">16</span>
+          <div class="brand-text">
+            <strong>МАРШРУТ 16</strong>
+            <small>НОВЕ МІСТО · АВТОБУСНИЙ ГАРАЖ</small>
+          </div>
+        </div>
+        <div class="preset-switch" id="preset-switch" role="group" aria-label="Час доби">
+          <button data-preset="day" class="active"><span class="pi">☀</span>День</button>
+          <button data-preset="sunset"><span class="pi">◐</span>Захід</button>
+          <button data-preset="night"><span class="pi">☾</span>Ніч</button>
+        </div>
+      </header>
+
+      <aside class="ticket glass" id="ticket">
+        <div class="ticket-head">
+          <div class="ticket-num"><span id="ticket-num">01</span><small>/16</small></div>
+          <div class="ticket-title">
+            <span class="ticket-cat" id="ticket-category">Низькопідлоговий · клас I</span>
+            <h1 id="ticket-name">Міський 12</h1>
+            <p class="ticket-tagline" id="ticket-tagline">Золота класика міста</p>
+          </div>
+        </div>
+        <p class="ticket-desc" id="ticket-desc"></p>
+        <div class="tags" id="ticket-tags"></div>
+        <div class="stats" id="ticket-stats"></div>
+        <div class="ticket-foot">
+          <button id="drive-btn" class="btn-primary">
+            <span>Виїхати на маршрут</span>
+            <small>7 зупинок · 2,4 км · старт від вокзалу</small>
+          </button>
+          <button id="random-bus" class="btn-ghost" title="Випадковий автобус" aria-label="Випадковий автобус">🎲</button>
+        </div>
+      </aside>
+
+      <div class="drag-hint" id="drag-hint">Затисніть і потягніть, щоб покрутити автобус</div>
+
+      <nav class="bus-strip-wrap" aria-label="Автопарк">
+        <button class="strip-arrow" id="prev-bus" aria-label="Попередній автобус">‹</button>
+        <div class="bus-strip" id="bus-strip"></div>
+        <button class="strip-arrow" id="next-bus" aria-label="Наступний автобус">›</button>
+      </nav>
+    </section>
+
+    <!-- ══════════ DRIVING HUD ══════════ -->
+    <section id="drive-ui" class="hidden" aria-label="Керування автобусом">
+      <div class="hud-top">
+        <div class="route-card glass">
+          <div class="route-badge">16</div>
+          <div class="next-stop">
+            <small>НАСТУПНА ЗУПИНКА</small>
+            <strong id="next-stop-name">Центральний вокзал</strong>
+            <span id="next-stop-hint">Площа перед вокзалом</span>
+          </div>
+          <div class="next-dist"><b id="next-stop-dist">65</b><small>м</small></div>
+        </div>
+        <div class="hud-actions">
+          <button id="sound-btn" class="hud-btn" title="Звук (M)" aria-label="Звук">🔊</button>
+          <button id="cam-btn" class="hud-btn" title="Камера (C)" aria-label="Змінити камеру">🎥</button>
+          <button id="time-btn" class="hud-btn" title="Час доби (T)" aria-label="Час доби">☀</button>
+          <button id="pause-btn" class="hud-btn" title="Пауза (P)" aria-label="Пауза">⏸</button>
+        </div>
+      </div>
+
+      <div class="minimap-wrap glass">
+        <canvas id="minimap" width="320" height="320"></canvas>
+        <div class="minimap-label">НОВЕ МІСТО</div>
+      </div>
+
+      <div class="hud-stats glass" id="hud-stats">
+        <div><small>ЗМІНА</small><b id="hud-earnings">0 ₴</b></div>
+        <div><small>ПАСАЖИРИ</small><b id="hud-passengers">0 / 86</b></div>
+        <div><small>ЗУПИНКИ</small><b id="hud-stops">0 / 7</b></div>
+        <div><small>ЧАС</small><b id="hud-time">00:00</b></div>
+      </div>
+
+      <div class="speedo glass">
+        <div class="speed-ring">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="43" class="sr-bg"></circle>
+            <circle cx="50" cy="50" r="43" class="sr-fg" id="speed-arc"></circle>
+          </svg>
+          <div class="speed-val"><b id="speed-val">0</b><small>км/год</small></div>
+        </div>
+        <div class="speed-meta">
+          <div class="gear" id="gear-val">P</div>
+          <div class="bus-name"><b id="speed-bus">Міський 12</b><small id="lap-label">Коло 1 · 7 зупинок</small></div>
+        </div>
+      </div>
+
+      <div class="stop-progress glass hidden" id="stop-progress">
+        <div class="sp-ring">
+          <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="sp-bg"/><circle cx="22" cy="22" r="18" class="sp-fg" id="sp-arc"/></svg>
+          <span id="sp-count">0%</span>
+        </div>
+        <div class="sp-text"><strong>Посадка пасажирів</strong><small id="sp-sub">Тримайте автобус у жовтій зоні</small></div>
+      </div>
+
+      <div class="offroute hidden" id="offroute">↩ Ви відхилилися від маршруту — натисніть <kbd>R</kbd>, щоб повернутися</div>
+
+      <div class="toast" id="toast"></div>
+
+      <div class="controls-hint glass" id="controls-hint">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / стрілки — керування</span>
+        <span><kbd>Space</kbd> — гальмо</span>
+        <span><kbd>R</kbd> — на маршрут</span>
+        <span><kbd>C</kbd> — камера</span>
+        <span><kbd>T</kbd> — час</span>
+        <span><kbd>P</kbd> — пауза</span>
+      </div>
+
+      <div class="touch-controls" id="touch-controls">
+        <div class="tc-steer">
+          <button data-touch="left" aria-label="Ліворуч">◀</button>
+          <button data-touch="right" aria-label="Праворуч">▶</button>
+        </div>
+        <div class="tc-pedals">
+          <button data-touch="brake" class="tc-brake" aria-label="Гальмо / назад">ГАЛЬМО</button>
+          <button data-touch="gas" class="tc-gas" aria-label="Газ">ГАЗ</button>
+        </div>
+        <button id="reset-btn" class="tc-reset" aria-label="На маршрут">R</button>
+      </div>
+    </section>
+
+    <!-- ══════════ MODAL ══════════ -->
+    <div id="modal-backdrop" class="hidden" role="dialog" aria-modal="true">
+      <div class="modal glass" id="modal"></div>
+    </div>
+
+    <div id="damage-flash"></div>
+
+    <!-- ══════════ LOADING ══════════ -->
+    <div id="loading">
+      <div class="loading-inner">
+        <div class="loading-badge">16</div>
+        <div class="loading-title">МАРШРУТ 16</div>
+        <div class="loading-sub" id="loading-sub">Будуємо місто та гаражимо автобуси…</div>
+        <div class="loading-bar"><i></i></div>
+      </div>
+    </div>
+
+  </body>
+</html>
